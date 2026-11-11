@@ -22,7 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "i2c-lcd.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -440,7 +440,13 @@ void StartDisplayTemp(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+    lcd_init();
+    lcd_put_cur(0, 0);
+    lcd_send_string("HELLO MASE!");
+    lcd_put_cur(1, 0);
+    lcd_send_string("from f401re");
+
+    osDelay(2000);
   }
   /* USER CODE END 5 */
 }
@@ -458,7 +464,13 @@ void StartLogTemp(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+    lcd_init();
+    lcd_put_cur(0, 0);
+    lcd_send_string("I wanna f***");
+    lcd_put_cur(1, 0);
+    lcd_send_string("my computer");
+
+    osDelay(2000);
   }
   /* USER CODE END StartLogTemp */
 }
@@ -476,7 +488,13 @@ void StartInterruptTemp(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+    lcd_init();
+    lcd_put_cur(0, 0);
+    lcd_send_string("cuz no one in");
+    lcd_put_cur(1, 0);
+    lcd_send_string("the world");
+
+    osDelay(2000);
   }
   /* USER CODE END StartInterruptTemp */
 }

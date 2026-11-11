@@ -336,6 +336,7 @@ Use this space to list resources you find helpful and would like to give credit 
 * [GitHub Pages](https://pages.github.com)
 * [Font Awesome](https://fontawesome.com)
 * [React Icons](https://react-icons.github.io/react-icons/search)
+* [F401re Digital Pin out diagram](https://chiptron.eu/pinouts/nucleo-f401re-pinout/)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
