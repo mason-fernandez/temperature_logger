@@ -22,6 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "cmsis_os2.h"
 #include "i2c-lcd.h"
 /* USER CODE END Includes */
 
@@ -69,15 +70,15 @@ const osThreadAttr_t interruptTemp_attributes = {
   .stack_size = 128 * 4,
   .priority = (osPriority_t) osPriorityAboveNormal,
 };
-/* Definitions for SDMOUNT */
-osMutexId_t SDMOUNTHandle;
-const osMutexAttr_t SDMOUNT_attributes = {
-  .name = "SDMOUNT"
+/* Definitions for sdMutex */
+osMutexId_t sdMutexHandle;
+const osMutexAttr_t sdMutex_attributes = {
+  .name = "sdMutex"
 };
-/* Definitions for LCDPRINT */
-osMutexId_t LCDPRINTHandle;
-const osMutexAttr_t LCDPRINT_attributes = {
-  .name = "LCDPRINT"
+/* Definitions for lcdMutex */
+osMutexId_t lcdMutexHandle;
+const osMutexAttr_t lcdMutex_attributes = {
+  .name = "lcdMutex"
 };
 /* USER CODE BEGIN PV */
 
@@ -143,11 +144,11 @@ int main(void)
   /* Init scheduler */
   osKernelInitialize();
   /* Create the mutex(es) */
-  /* creation of SDMOUNT */
-  SDMOUNTHandle = osMutexNew(&SDMOUNT_attributes);
+  /* creation of sdMutex */
+  sdMutexHandle = osMutexNew(&sdMutex_attributes);
 
-  /* creation of LCDPRINT */
-  LCDPRINTHandle = osMutexNew(&LCDPRINT_attributes);
+  /* creation of lcdMutex */
+  lcdMutexHandle = osMutexNew(&lcdMutex_attributes);
 
   /* USER CODE BEGIN RTOS_MUTEX */
   /* add mutexes, ... */
@@ -440,13 +441,7 @@ void StartDisplayTemp(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    lcd_init();
-    lcd_put_cur(0, 0);
-    lcd_send_string("HELLO MASE!");
-    lcd_put_cur(1, 0);
-    lcd_send_string("from f401re");
-
-    osDelay(2000);
+    osDelay(1);
   }
   /* USER CODE END 5 */
 }
@@ -464,13 +459,19 @@ void StartLogTemp(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    lcd_init();
+    osDelay(5000);
+
+    osMutexAcquire(lcdMutexHandle, osWaitForever);
+
+    lcd_clear();
     lcd_put_cur(0, 0);
-    lcd_send_string("I wanna f***");
+    lcd_send_string("cuz no one in");
     lcd_put_cur(1, 0);
-    lcd_send_string("my computer");
+    lcd_send_string("the world");
 
     osDelay(2000);
+
+    osMutexRelease(lcdMutexHandle);
   }
   /* USER CODE END StartLogTemp */
 }
@@ -485,16 +486,23 @@ void StartLogTemp(void *argument)
 void StartInterruptTemp(void *argument)
 {
   /* USER CODE BEGIN StartInterruptTemp */
+  lcd_init();
   /* Infinite loop */
   for(;;)
   {
-    lcd_init();
+    osDelay(1000);
+
+    osMutexAcquire(lcdMutexHandle, osWaitForever);
+
+    lcd_clear();
     lcd_put_cur(0, 0);
-    lcd_send_string("cuz no one in");
+    lcd_send_string("i wanna f my");
     lcd_put_cur(1, 0);
-    lcd_send_string("the world");
+    lcd_send_string("computer");
 
     osDelay(2000);
+
+    osMutexRelease(lcdMutexHandle);
   }
   /* USER CODE END StartInterruptTemp */
 }
