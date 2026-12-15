@@ -61,7 +61,7 @@ void lcd_put_cur(int row, int col)
 void lcd_init (void)
 {
 	// 4 bit initialization
-	// HAL_Delay(50);  // wait for >40ms
+	osDelay(50);  // wait for >40ms
 	lcd_send_cmd (0x30);
 	osDelay(5);  // wait for >4.1ms
 	lcd_send_cmd (0x30);

@@ -22,8 +22,10 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "stdio.h"
 #include "cmsis_os2.h"
 #include "i2c-lcd.h"
+#include "BME280_STM32.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -101,6 +103,14 @@ void StartInterruptTemp(void *argument);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+float Temperature, Pressure, Humidity;
+
+int _write(int fd, unsigned char *buf, int len) {
+  if (fd == 1 || fd == 2) {                     // stdout or stderr ?
+    HAL_UART_Transmit(&huart2, buf, len, 999);  // Print to the UART
+  }
+  return len;
+}
 
 /* USER CODE END 0 */
 
@@ -138,7 +148,10 @@ int main(void)
   MX_SPI2_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  if (BME280_Config(OSRS_2, OSRS_16, OSRS_1, MODE_NORMAL, T_SB_0p5, IIR_16) != 0)
+  {
+	  Error_Handler();
+  }
   /* USER CODE END 2 */
 
   /* Init scheduler */
@@ -438,10 +451,24 @@ static void MX_GPIO_Init(void)
 void StartDisplayTemp(void *argument)
 {
   /* USER CODE BEGIN 5 */
+  lcd_init();
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+    osDelay(750);
+
+    osMutexAcquire(lcdMutexHandle, osWaitForever);
+
+    lcd_clear();
+    lcd_put_cur(0, 0);
+    // printf("Temperature: %d\nPressure: %d\nHumidity: %d\n\n", Temperature, Pressure, Humidity); //TODO %f isnt supported in the library so i need to create a way to print it
+    lcd_send_string("Temperature");
+    lcd_put_cur(1, 0);
+    lcd_send_string("Humidity");
+
+    osDelay(2000);
+
+    osMutexRelease(lcdMutexHandle);
   }
   /* USER CODE END 5 */
 }
@@ -459,13 +486,15 @@ void StartLogTemp(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    osDelay(5000);
+    osDelay(1500);
+    BME280_Measure(&Temperature, &Pressure, &Humidity);
+	  printf("Temperature: %.2f\nPressure: %.2f\nHumidity: %.2f\n\n", Temperature, Pressure, Humidity);
 
     osMutexAcquire(lcdMutexHandle, osWaitForever);
 
     lcd_clear();
     lcd_put_cur(0, 0);
-    lcd_send_string("cuz no one in");
+    lcd_send_string("temperature:");
     lcd_put_cur(1, 0);
     lcd_send_string("the world");
 
@@ -486,11 +515,10 @@ void StartLogTemp(void *argument)
 void StartInterruptTemp(void *argument)
 {
   /* USER CODE BEGIN StartInterruptTemp */
-  lcd_init();
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1000);
+    osDelay(5000);
 
     osMutexAcquire(lcdMutexHandle, osWaitForever);
 
