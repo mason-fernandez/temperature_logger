@@ -3,6 +3,8 @@
 
 #include "i2c-lcd.h"
 #include "cmsis_os2.h"
+#include "main.h"
+#include <stdint.h>
 extern I2C_HandleTypeDef hi2c1;  // change your handler here accordingly
 
 #define SLAVE_ADDRESS_LCD 0x4E // change this according to ur setup
@@ -85,5 +87,7 @@ void lcd_init (void)
 
 void lcd_send_string (char *str)
 {
-	while (*str) lcd_send_data (*str++);
+	while (*str) {
+		lcd_send_data (*str++);
+	}
 }
